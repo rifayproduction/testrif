@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PulseFit</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="today">
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-lockup" aria-label="PulseFit">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="assets/pulsefit-icon.png" alt="">
+        </span>
+        <div>
+          <p>PulseFit</p>
+          <strong id="todayLabel">Сегодня</strong>
+        </div>
+      </div>
+      <button class="streak-pill" id="streakButton" type="button" aria-label="Серия тренировок">
+        <span aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M12 3.5c2.5 2.3 5 5.1 5 9.2a5 5 0 0 1-10 0c0-1.7.8-3.3 2.1-4.4-.1 2 1.2 3.3 2.8 3.3 1.8 0 2.7-1.3 2.7-3 0-1.9-1-3.4-2.6-5.1Z"></path>
+          </svg>
+        </span>
+        <strong id="streakCount">0</strong>
+      </button>
+    </header>
+
+    <main class="view-stack">
+      <section class="view-panel active" data-view-panel="today">
+        <div class="training-board">
+          <section class="focus-strip" aria-label="Текущая тренировка">
+            <div>
+              <p id="selectedPlanMeta">12 мин - все тело</p>
+              <h1 id="selectedPlanTitle">База без инвентаря</h1>
+            </div>
+            <button class="icon-button" id="changePlanButton" type="button" aria-label="Выбрать тренировку">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M7 10 12 5l5 5M7 14l5 5 5-5"></path>
+              </svg>
+            </button>
+          </section>
+
+          <section class="timer-stage" aria-label="Таймер тренировки">
+            <div class="timer-ring" id="sessionRing" aria-live="polite">
+              <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
+                <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                <circle class="ring-progress" id="ringProgress" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <div class="timer-readout">
+                <span id="currentStepType">Готовность</span>
+                <strong id="timerValue">00:00</strong>
+                <small id="stepCounter">0 / 0</small>
+              </div>
+            </div>
+            <div class="active-step-copy">
+              <p id="nextStepLabel">Следующее упражнение</p>
+              <h2 id="currentStepTitle">Нажми старт</h2>
+              <span id="currentStepHint">Выбери план и начни тренировку.</span>
+            </div>
+            <div class="session-controls">
+              <button class="secondary-control" id="resetSessionButton" type="button" aria-label="Сбросить">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6"></path>
+                </svg>
+              </button>
+              <button class="primary-control" id="startPauseButton" type="button">Старт</button>
+              <button class="secondary-control" id="skipStepButton" type="button" aria-label="Следующий шаг">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="m6 5 8 7-8 7V5Zm10 0h2v14h-2V5Z"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="rest-adjust-controls" id="restAdjustControls" hidden>
+              <button type="button" id="decreaseRestButton">-15с</button>
+              <span>Отдых</span>
+              <button type="button" id="increaseRestButton">+15с</button>
+            </div>
+            <div class="finish-card" id="finishCard" hidden>
+              <strong id="finishTitle">Готово</strong>
+              <span id="finishMeta">Сессия сохранена</span>
+            </div>
+          </section>
+
+          <section class="stats-grid" aria-label="Краткая статистика">
+            <article>
+              <span>Тренировок</span>
+              <strong id="weekSessions">0</strong>
+              <small>за 7 дней</small>
+            </article>
+            <article>
+              <span>Минуты</span>
+              <strong id="weekMinutes">0</strong>
+              <small>за 7 дней</small>
+            </article>
+            <article>
+              <span>Упражнений</span>
+              <strong id="planStepsCount">0</strong>
+              <small>в плане</small>
+            </article>
+          </section>
+
+          <section class="plan-list" aria-label="Упражнения плана">
+            <div class="section-head">
+              <div>
+                <p>План</p>
+                <h2>Техника движений</h2>
+              </div>
+              <button class="text-button" id="openLibraryButton" type="button">База</button>
+            </div>
+            <div id="planExerciseList" class="exercise-stack"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view-panel" data-view-panel="plans" hidden>
+        <div class="plans-view">
+          <div class="section-head">
+            <div>
+              <p>Выбор</p>
+              <h1>Тренировки</h1>
+            </div>
+          </div>
+          <div id="planCards" class="plan-cards"></div>
+        </div>
+      </section>
+
+      <section class="view-panel" data-view-panel="library" hidden>
+        <div class="library-view">
+          <div class="library-head">
+            <label class="search-field">
+              <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <path d="m21 21-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z"></path>
+              </svg>
+              <input id="exerciseSearch" type="search" placeholder="Поиск упражнения" autocomplete="off">
+            </label>
+            <div class="filter-row" aria-label="Фильтр упражнений">
+              <button class="active" type="button" data-area-filter="all">Все</button>
+              <button type="button" data-area-filter="legs">Ноги</button>
+              <button type="button" data-area-filter="chest">Грудь</button>
+              <button type="button" data-area-filter="back">Спина</button>
+              <button type="button" data-area-filter="shoulders">Плечи</button>
+              <button type="button" data-area-filter="arms">Руки</button>
+              <button type="button" data-area-filter="core">Кор</button>
+            </div>
+          </div>
+          <div id="libraryList" class="exercise-stack"></div>
+        </div>
+      </section>
+
+      <section class="view-panel" data-view-panel="builder" hidden>
+        <div class="builder-view">
+          <div class="section-head">
+            <div>
+              <p>Конструктор</p>
+              <h1>Своя тренировка</h1>
+            </div>
+          </div>
+
+          <section class="builder-panel" aria-label="Настройки своей тренировки">
+            <label class="builder-name-field">
+              <span>Название</span>
+              <input id="builderNameInput" type="text" maxlength="36" placeholder="Например: Грудь + трицепс" autocomplete="off">
+            </label>
+            <div class="builder-meta-grid">
+              <article>
+                <span>Упражнений</span>
+                <strong id="builderExerciseCount">0</strong>
+              </article>
+              <article>
+                <span>Подходов</span>
+                <strong id="builderSetCount">0</strong>
+              </article>
+            </div>
+            <button class="text-button full" id="saveBuilderWorkoutButton" type="button">Сохранить в выбор</button>
+            <button class="primary-control full" id="startBuilderWorkoutButton" type="button">Запустить тренировку</button>
+          </section>
+
+          <section class="builder-section" aria-label="Базовые тренировки">
+            <div class="section-head">
+              <div>
+                <p>Шаблоны</p>
+                <h2>Базовые тренировки</h2>
+              </div>
+            </div>
+            <div id="builderPresetList" class="builder-preset-list"></div>
+          </section>
+
+          <section class="builder-section" aria-label="Выбранные упражнения">
+            <div class="section-head">
+              <div>
+                <p>План</p>
+                <h2>Выбранные упражнения</h2>
+              </div>
+            </div>
+            <div id="builderList" class="builder-list"></div>
+          </section>
+
+          <section class="builder-section" aria-label="Добавить упражнение">
+            <div class="section-head">
+              <div>
+                <p>База</p>
+                <h2>Добавить упражнение</h2>
+              </div>
+            </div>
+            <div class="library-head">
+              <label class="search-field">
+                <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <path d="m21 21-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z"></path>
+                </svg>
+                <input id="builderExerciseSearch" type="search" placeholder="Поиск для добавления" autocomplete="off">
+              </label>
+              <div class="filter-row" aria-label="Фильтр добавления упражнений">
+                <button class="active" type="button" data-builder-area-filter="all">Все</button>
+                <button type="button" data-builder-area-filter="legs">Ноги</button>
+                <button type="button" data-builder-area-filter="chest">Грудь</button>
+                <button type="button" data-builder-area-filter="back">Спина</button>
+                <button type="button" data-builder-area-filter="shoulders">Плечи</button>
+                <button type="button" data-builder-area-filter="arms">Руки</button>
+                <button type="button" data-builder-area-filter="core">Кор</button>
+              </div>
+            </div>
+            <div id="builderExerciseList" class="exercise-stack"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view-panel" data-view-panel="progress" hidden>
+        <div class="progress-view">
+          <div class="section-head">
+            <div>
+              <p>История</p>
+              <h1>Прогресс</h1>
+            </div>
+            <button class="text-button danger" id="clearHistoryButton" type="button">Очистить</button>
+          </div>
+          <section class="progress-summary">
+            <article>
+              <span>Всего</span>
+              <strong id="totalSessions">0</strong>
+              <small>тренировок</small>
+            </article>
+            <article>
+              <span>Время</span>
+              <strong id="totalMinutes">0</strong>
+              <small>минут</small>
+            </article>
+          </section>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="tab-bar" aria-label="Основная навигация">
+    <button class="tab-item active" type="button" data-tab="today" aria-label="Сегодня">
+      <span class="tab-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h4l2-7 4 14 2-7h2"></path></svg>
+      </span>
+      <span>Сегодня</span>
+    </button>
+    <button class="tab-item" type="button" data-tab="library" aria-label="База">
+      <span class="tab-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12ZM4 17.5A2.5 2.5 0 0 1 6.5 15H20"></path></svg>
+      </span>
+      <span>База</span>
+    </button>
+    <button class="tab-item" type="button" data-tab="builder" aria-label="Сборка">
+      <span class="tab-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14M7 6h2M15 18h2M16 6h1M7 18h1"></path></svg>
+      </span>
+      <span>Сборка</span>
+    </button>
+    <button class="tab-item" type="button" data-tab="progress" aria-label="Прогресс">
+      <span class="tab-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M4 19V5M8 17v-6M13 17V7M18 17v-9M22 19H4"></path></svg>
+      </span>
+      <span>Прогресс</span>
+    </button>
+  </nav>
+
+  <div class="sheet" id="exerciseSheet" hidden aria-hidden="true">
+    <button class="sheet-backdrop" id="sheetBackdrop" type="button" aria-label="Закрыть"></button>
+    <section class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="m6 6 12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+      <p id="sheetArea">Техника</p>
+      <h2 id="sheetTitle">Упражнение</h2>
+      <div class="technique-grid" id="techniqueGrid"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true">
+    <div class="toast-copy">
+      <strong id="toastTitle">Готово</strong>
+      <span id="toastText">Сессия сохранена</span>
+    </div>
+    <button class="toast-action" id="toastActionButton" type="button" hidden>Отменить</button>
+  </div>
+
+  <script src="app.js"></script>
+  <script async src="https://telegram.org/js/telegram-web-app.js" onload="window.initTelegramWebApp?.()"></script>
+</body>
+</html>
